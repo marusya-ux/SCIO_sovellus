@@ -1,25 +1,30 @@
 {% extends "layout.html" %}
 
+{% block title %}Login{% endblock %}
+
 {% block content %}
+<section class="form-page">
+    <div class="form-card form-card-small">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Log in to SCIO</h1>
+        <form method="post" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-<h2>Login</h2>
+            <div class="form-field">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username"
+                       minlength="3" maxlength="30" autocomplete="username" required>
+            </div>
 
-<form method="post">
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password"
+                       maxlength="128" autocomplete="current-password" required>
+            </div>
 
-    Username:
-    <input type="text" name="username">
-
-    <br>
-
-    Password:
-    <input type="password" name="password">
-
-    <br>
-
-    <button type="submit">
-        Login
-    </button>
-
-</form>
-
+            <button class="button button-primary" type="submit">Login</button>
+        </form>
+        <p class="form-footnote">New to SCIO? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+</section>
 {% endblock %}

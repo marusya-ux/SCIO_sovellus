@@ -1,117 +1,102 @@
 {% extends "layout.html" %}
 
+{% block title %}Home{% endblock %}
+
 {% block content %}
+<section class="intro">
+    <h1>Welcome to SCIO</h1>
+    <p>A place to share scientific publications and ideas.</p>
+</section>
 
-<h2>SCIO Scientific Community</h2>
-
-<p>Welcome to SCIO!</p>
-
-<form method="get" action="/">
-
-    <input
-        type="text"
-        name="search"
-        placeholder="Search publications">
-
-    <button type="submit">
-        Search
-    </button>
-
+<form class="search-form" id="search" method="get" action="{{ url_for('index') }}">
+    <label class="sr-only" for="publication-search">Search publications</label>
+    <input id="publication-search" type="text" name="search" value="{{ search }}"
+           maxlength="100" placeholder="Search publications">
+    <button class="button button-primary" type="submit">Search</button>
 </form>
 
-<br>
+<section class="feed">
+    <h2>{% if search %}Search results for “{{ search }}”{% else %}Recent publications{% endif %}</h2>
 
-{% if posts %}
+    {% if posts %}
+        <div class="publication-list">
+            {% for item in posts %}
+                <article class="publication-card">
+                    <h3>{{ item.post.title }}</h3>
+                    <p class="publication-byline">
+                        By <a href="{{ url_for('user', id=item.post.author_id) }}">{{ item.post.author_username }}</a>
+                        <span aria-hidden="true">·</span>
+                        {% if item.post.publication_date %}
+                            <time datetime="{{ item.post.publication_date }}">{{ item.post.publication_date|datetime }}</time>
+                        {% else %}
+                            <span>Date not specified</span>
+                        {% endif %}
+                    </p>
 
-<h3>Latest publications</h3>
+                    <div class="category-list">
+                        <strong>Categories:</strong>
+                        {% if item.categories %}
+                            {% for category in item.categories %}
+                                <span class="category-tag">{{ category.name }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="muted">None</span>
+                        {% endif %}
+                    </div>
 
-{% for item in posts %}
+                    <p class="publication-content">{{ item.post.content }}</p>
 
-<div>
+                    <div class="publication-actions">
+                        <span>{{ item.post.comment_count }} comments</span>
+                        {% if session.user_id == item.post.user_id %}
+                            <a class="button button-small button-secondary"
+                               href="{{ url_for('edit', id=item.post.id) }}">Edit</a>
+                            <form method="post" action="{{ url_for('delete', id=item.post.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="button button-small button-danger" type="submit"
+                                        onclick="return confirm('Delete this publication?');">
+                                    Delete
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
 
-    <h4>{{ item.post.title }}</h4>
+                    {% if item.comments or session.user_id %}
+                        <div class="comments">
+                            <h4>Comments</h4>
+                            {% if item.comments %}
+                                <ul class="comment-list">
+                                    {% for comment in item.comments %}
+                                        <li>
+                                            <a href="{{ url_for('user', id=comment.user_id) }}">{{ comment.username }}</a>:
+                                            {{ comment.content }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="muted">No comments yet.</p>
+                            {% endif %}
 
-    <p>{{ item.post.content }}</p>
-
-<p>
-    <strong>Categories:</strong>
-
-    {% if item.categories %}
-
-        {% for category in item.categories %}
-
-            {{ category.name }}
-
-            {% if not loop.last %}
-                ,
-            {% endif %}
-
-        {% endfor %}
-
+                            {% if session.user_id %}
+                                <form class="comment-form" method="post"
+                                      action="{{ url_for('comment', post_id=item.post.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <label class="sr-only" for="comment-{{ item.post.id }}">Write a comment</label>
+                                    <input id="comment-{{ item.post.id }}" type="text" name="content"
+                                           minlength="2" maxlength="500" required
+                                           placeholder="Write a comment">
+                                    <button class="button button-small button-primary" type="submit">Comment</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
     {% else %}
-
-        No categories
-
+        <p class="empty-state">
+            {% if search %}No matching publications found.{% else %}No publications have been added yet.{% endif %}
+        </p>
     {% endif %}
-
-</p>
-
-
-    <a href="/edit/{{ item.post.id }}">Edit</a>
-
-    <a href="/delete/{{ item.post.id }}">Delete</a>
-
-
-    <h5>Comments</h5>
-
-    {% if item.comments %}
-
-        {% for comment in item.comments %}
-
-            <p>
-                <strong>{{ comment.username }}</strong>:
-                {{ comment.content }}
-            </p>
-
-        {% endfor %}
-
-    {% else %}
-
-        <p>No comments yet.</p>
-
-    {% endif %}
-
-
-    {% if session.user_id %}
-
-    <form method="POST" action="/comment/{{ item.post.id }}">
-
-        <input
-            type="text"
-            name="content"
-            placeholder="Write a comment">
-
-        <button type="submit">
-            Add comment
-        </button>
-
-    </form>
-
-    {% endif %}
-
-
-</div>
-
-<hr>
-
-{% endfor %}
-
-
-{% else %}
-
-<p>No publications yet.</p>
-
-{% endif %}
-
-
+</section>
 {% endblock %}

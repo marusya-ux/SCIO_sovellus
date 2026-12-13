@@ -1,28 +1,66 @@
 {% extends "layout.html" %}
 
+{% block title %}Edit publication{% endblock %}
+
 {% block content %}
+<section class="form-page">
+    <div class="form-card">
+        <p class="eyebrow">Keep your work up to date</p>
+        <h1>Edit publication</h1>
 
-<h2>Edit publication</h2>
+        <form method="post" action="{{ url_for('edit', id=post.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-<form method="post">
+            <div class="form-field">
+                <label for="title">Title</label>
+                <input id="title" type="text" name="title" value="{{ post.title }}"
+                       minlength="3" maxlength="150" required>
+            </div>
 
-    Title:
-    <br>
-    <input type="text" name="title" value="{{ post.title }}">
+            <div class="form-field">
+                <label for="content">Content</label>
+                <textarea id="content" name="content" minlength="10" maxlength="5000"
+                          required>{{ post.content }}</textarea>
+            </div>
 
-    <br><br>
+            <div class="form-field">
+                <label for="publication_date">Publication date</label>
+                <input id="publication_date" type="date" name="publication_date"
+                       value="{{ post.publication_date or '' }}">
+            </div>
 
-    Content:
-    <br>
-    <textarea name="content">{{ post.content }}</textarea>
+            <fieldset class="category-fieldset">
+                <legend>Scientific field</legend>
+                <div class="checkbox-grid">
+                    {% for category in categories %}
+                        {% if category.type == "Field" %}
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="categories" value="{{ category.id }}"
+                                       {% if category.id in selected_category_ids %}checked{% endif %}>
+                                {{ category.name }}
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </fieldset>
 
-    <br><br>
+            <fieldset class="category-fieldset">
+                <legend>Publication type</legend>
+                <div class="checkbox-grid">
+                    {% for category in categories %}
+                        {% if category.type == "Type" %}
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="categories" value="{{ category.id }}"
+                                       {% if category.id in selected_category_ids %}checked{% endif %}>
+                                {{ category.name }}
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </fieldset>
 
-    <button type="submit">
-        Save changes
-    </button>
-
-</form>
-
+            <button class="button button-primary" type="submit">Save changes</button>
+        </form>
+    </div>
+</section>
 {% endblock %}
-

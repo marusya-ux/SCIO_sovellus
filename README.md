@@ -40,19 +40,37 @@ git clone <repository-url>
 
 
 2. Create and activate a virtual environment:
-python3 -m venv venv
-source venv/bin/activate
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
 
 
 3. Install dependencies:
-pip install flask
+   ```bash
+   pip install -r requirements.txt
+   ```
 
 
-4. Start the application:
+4. Initialize the database (the application also creates an empty database on first start):
+   ```bash
+   python database.py
+   ```
+
+5. Start the application:
+   ```bash
+   python app.py
+   ```
+
+The application uses `SECRET_KEY` from the environment if it is available.
+For development on macOS or Linux:
+```bash
+export SECRET_KEY="choose-a-long-random-value"
 python app.py
+```
 
 
-5. Open the application in a browser:
+Open the application in a browser:
 http://127.0.0.1:5000/
 
 
@@ -73,7 +91,6 @@ A tester can:
 
 Possible future improvements:
 
-- Password hashing for improved security
 - More advanced user profiles
 - Additional scientific categories
 - Improved user interface design

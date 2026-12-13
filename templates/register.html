@@ -1,25 +1,31 @@
 {% extends "layout.html" %}
 
+{% block title %}Register{% endblock %}
+
 {% block content %}
+<section class="form-page">
+    <div class="form-card form-card-small">
+        <p class="eyebrow">Join the community</p>
+        <h1>Create your account</h1>
+        <form method="post" action="{{ url_for('register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-<h2>Create account</h2>
+            <div class="form-field">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username"
+                       minlength="3" maxlength="30" autocomplete="username" required>
+            </div>
 
-<form method="post">
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password"
+                       minlength="8" maxlength="128" autocomplete="new-password" required>
+                <small>Use at least 8 characters.</small>
+            </div>
 
-    Username:
-    <input type="text" name="username">
-
-    <br>
-
-    Password:
-    <input type="password" name="password">
-
-    <br>
-
-    <button type="submit">
-        Register
-    </button>
-
-</form>
-
+            <button class="button button-primary" type="submit">Register</button>
+        </form>
+        <p class="form-footnote">Already a member? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+</section>
 {% endblock %}

@@ -1,23 +1,53 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-    <title>SCIO</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SCIO{% endblock %} · SCIO</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-    <header>
-        <h1>SCIO</h1
-<nav>
-    <a href="/">Home</a>
-    <a href="/create">Create Post</a>
-    <a href="/register">Register</a>
-    <a href="/login">Login</a>
-</nav>>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="panda-icon" aria-hidden="true"><i></i><i></i><b></b></span>
+                <span>SCIO</span>
+            </a>
+            <nav aria-label="Main navigation">
+                <a class="{% if request.endpoint == 'index' %}active{% endif %}"
+                   href="{{ url_for('index') }}">Home</a>
+                {% if session.user_id %}
+                    <a class="{% if request.endpoint == 'create' %}active{% endif %}"
+                       href="{{ url_for('create') }}">Create publication</a>
+                    <a class="{% if request.endpoint == 'user' and request.view_args and request.view_args.id == session.user_id %}active{% endif %}"
+                       href="{{ url_for('user', id=session.user_id) }}">My Profile</a>
+                    <form class="logout-form" method="post" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="{% if request.endpoint == 'login' %}active{% endif %}"
+                       href="{{ url_for('login') }}">Login</a>
+                    <a class="{% if request.endpoint == 'register' %}active{% endif %}"
+                       href="{{ url_for('register') }}">Register</a>
+                {% endif %}
+            </nav>
+        </div>
     </header>
 
     <main>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages" role="status">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
+    <footer class="site-footer">SCIO <span aria-hidden="true">✦</span> University project</footer>
 </body>
 </html>

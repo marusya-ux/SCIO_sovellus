@@ -1,23 +1,66 @@
 {% extends "layout.html" %}
 
+{% block title %}{% if session.user_id == user.id %}My Profile{% else %}{{ user.username }}'s Profile{% endif %}{% endblock %}
+
 {% block content %}
+<section class="profile">
+    <h1>{% if session.user_id == user.id %}My Profile{% else %}{{ user.username }}'s Profile{% endif %}</h1>
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p>
+        <strong>Publications:</strong> {{ posts|length }}
+        <span aria-hidden="true">·</span>
+        <strong>Comments:</strong> {{ comment_count }}
+        <span aria-hidden="true">·</span>
+        <strong>Favourite researchers:</strong> {{ favourite_count }}
+    </p>
 
-<h1>{{ user.username }}</h1>
+    {% if session.user_id and session.user_id != user.id %}
+        <form method="post" action="{{ url_for('favourite', user_id=user.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button button-primary" type="submit">
+                {% if is_favourite %}Remove from favourites{% else %}Add to favourites{% endif %}
+            </button>
+        </form>
+    {% endif %}
+</section>
 
-<p>
-    Publications: {{ posts|length }}
-</p>
+<section class="profile-section">
+    <h2>Favourite Researchers</h2>
+    {% if favourites %}
+        <ul class="favourite-list">
+            {% for researcher in favourites %}
+                <li><a href="{{ url_for('user', id=researcher.id) }}">{{ researcher.username }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">No favourite researchers yet.</p>
+    {% endif %}
+</section>
 
-<h2>Publications</h2>
-
-<ul>
-{% for post in posts %}
-    <li>
-        <a href="/edit/{{ post.id }}">
-            {{ post.title }}
-        </a>
-    </li>
-{% endfor %}
-</ul>
-
+<section class="profile-section">
+    <h2>Publications</h2>
+    {% if posts %}
+        <div class="publication-list">
+            {% for post in posts %}
+                <article class="publication-card">
+                    <h3>{{ post.title }}</h3>
+                    {% if post.publication_date %}
+                        <p class="publication-byline">
+                            <time datetime="{{ post.publication_date }}">{{ post.publication_date|datetime }}</time>
+                        </p>
+                    {% else %}
+                        <p class="publication-byline">Date not specified</p>
+                    {% endif %}
+                    <p class="publication-content">{{ post.content }}</p>
+                    {% if session.user_id == user.id %}
+                        <a class="button button-small button-secondary"
+                           href="{{ url_for('edit', id=post.id) }}">Edit</a>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">No publications yet.</p>
+    {% endif %}
+</section>
 {% endblock %}
